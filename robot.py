@@ -72,11 +72,10 @@ class Robot(wpilib.OpModeRobot):
 
         # Setup the encoders
         self.left_encoder = wpilib.Encoder(*constants.Ids.LEFT_ENCODER)
-        # self.left_encoder.set_reverse_direction(constants.LEFT_INVERTED)
         self.left_encoder.set_distance_per_pulse(constants.DISTANCE_PER_PULSE)
         self.right_encoder = wpilib.Encoder(*constants.Ids.RIGHT_ENCODER)
-        # self.right_encoder.set_reverse_direction(constants.RIGHT_INVERTED)
         self.right_encoder.set_distance_per_pulse(constants.DISTANCE_PER_PULSE)
+        self.reset_encoders()
 
         # Setup the servo
         self.servo = xrp.XRPServo(constants.Ids.SERVO)
@@ -164,6 +163,11 @@ class Robot(wpilib.OpModeRobot):
 
     def _gyro_rotation(self) -> wpimath.Rotation2d:
         return wpimath.Rotation2d.from_degrees(self.gyro.get_angle())
+
+    def reset_encoders(self) -> None:
+        """Reset the encoders to zero."""
+        self.left_encoder.reset()
+        self.right_encoder.reset()
 
 
 if __name__ == "__main__":
