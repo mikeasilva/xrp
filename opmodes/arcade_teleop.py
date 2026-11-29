@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import telemetry
 import wpilib
 
 if TYPE_CHECKING:
@@ -67,6 +68,8 @@ class ArcadeTeleop(wpilib.PeriodicOpMode):
         # Joystick "up" reads as a NEGATIVE number, so negate it to make up = forward.
         forward = -self.robot.controller.get_left_y()
         turn = -self.robot.controller.get_right_x()
+        telemetry.log("gamepad/forward", forward)
+        telemetry.log("gamepad/turn", turn)
         self.robot.drive.arcade_drive(forward, turn)
 
     def end(self) -> None:

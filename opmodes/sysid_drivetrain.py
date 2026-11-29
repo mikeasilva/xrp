@@ -96,8 +96,12 @@ class SysIdDrivetrain(wpilib.PeriodicOpMode):
         self.robot.left_encoder.reset()
         self.robot.right_encoder.reset()
         self.robot.display.add_line("SysId ready.")
-        self.robot.display.add_line(f"Log folder: {wpilib.DataLogManager.get_log_dir()}")
-        self.robot.display.add_line("Hold A (quasi fwd), B (quasi rev), X (dynamic fwd), or Y (dynamic rev).")
+        self.robot.display.add_line(
+            f"Log folder: {wpilib.DataLogManager.get_log_dir()}"
+        )
+        self.robot.display.add_line(
+            "Hold A (quasi fwd), B (quasi rev), X (dynamic fwd), or Y (dynamic rev)."
+        )
         self.robot.display.update_lines()
 
     def periodic(self) -> None:
@@ -114,7 +118,9 @@ class SysIdDrivetrain(wpilib.PeriodicOpMode):
             self.state = wanted
             self.timer.restart()  # each test's clock starts when the test starts
             if wanted != State.NONE:
-                self.robot.display.add_line(f"Starting {SysIdRoutineLog.state_enum_to_string(wanted)}")
+                self.robot.display.add_line(
+                    f"Starting {SysIdRoutineLog.state_enum_to_string(wanted)}"
+                )
 
         # Decide the voltage for this loop (0 when idle).
         self.volts = self._voltage_for(self.state)
@@ -135,7 +141,9 @@ class SysIdDrivetrain(wpilib.PeriodicOpMode):
         """Robot disabled. Stop the motors and mark the end of testing in the log."""
         self._apply_voltage(0.0)
         self.log.record_state(State.NONE)  # SysId wants a final "none" state in the log
-        self.robot.display.add_line("SysId stopped. Load the newest .wpilog in the SysId tool's Analyzer.")
+        self.robot.display.add_line(
+            "SysId stopped. Load the newest .wpilog in the SysId tool's Analyzer."
+        )
         self.robot.display.update_lines()
 
     # ------------------------------------------------------------------------------------------

@@ -20,6 +20,7 @@ import os
 
 import telemetry
 import wpilib
+import wpimath
 import xrp
 
 import constants
@@ -88,11 +89,14 @@ class Robot(wpilib.OpModeRobot):
         # Ligament     = a line segment attached to the root (the arm itself)
         # -----------------------------------------------------------------------------------------
         self.servo_mechanism = wpilib.Mechanism2d(1, 1)  # 1 x 1 canvas
-        arm_root = self.servo_mechanism.get_root("ArmPivot", 0.5, 0.5)  # pivot in the middle
+        arm_root = self.servo_mechanism.get_root(
+            "ArmPivot", 0.5, 0.5
+        )  # pivot in the middle
         self.arm_ligament = arm_root.append_ligament(
             "Arm",
             constants.ARM_LENGTH,
-            self.servo.get_angle() + constants.ARM_ANGLE_OFFSET,  # starting angle in degrees
+            self.servo.get_angle()
+            + constants.ARM_ANGLE_OFFSET,  # starting angle in degrees
             6,  # line width
         )
 
@@ -111,7 +115,15 @@ class Robot(wpilib.OpModeRobot):
         # RobotPy alpha release.
         self.controller = wpilib.Gamepad(constants.Ids.GAMEPAD)
 
+        self.odometry = wpimath.DifferentialDriveOdometry(
+            self._gyro_rotation(),
+            self.left_encoder.get_distance(),
+            self.right_encoder.get_distance(),
+            wpimath.Pose2d(),  # start at the field origin, facing +x
+        )
+
         self.display = wpilib.DriverStationDisplay
+        self.field = wpilib.Field2d()
 
     # ------------------------------------------------------------------------------------------
     # Methods below run NO MATTER WHICH opmode is selected. All are optional overrides.
@@ -124,17 +136,34 @@ class Robot(wpilib.OpModeRobot):
 
     def robot_periodic(self) -> None:
         """Called every loop (20 ms) regardless of enabled state or selected opmode."""
+        # Update odometry, then draw the result
+        pose_estimate = self.odometry.update(
+            self._gyro_rotation(),
+            self.left_encoder.get_distance(),
+            self.right_encoder.get_distance(),
+        )
+        self.field.set_robot_pose(pose_estimate)
         # Keep the drawing in sync with the servo
         self.arm_ligament.set_angle(self.servo.get_angle() + constants.ARM_ANGLE_OFFSET)
-        telemetry.log("Servo", self.servo_mechanism)
-        telemetry.log("Distance Sensor", self.rangefinder.get_distance())
-        telemetry.log("Reflectance Left Sensor", self.reflectance_sensor.get_left_reflectance_value())
-        telemetry.log("Reflectance Right Sensor", self.reflectance_sensor.get_right_reflectance_value())
-        telemetry.log("Gyro", self.gyro.get_angle())
+        telemetry.log("mechanism/servo", self.servo_mechanism)
+        telemetry.log("sensor/distance", self.rangefinder.get_distance())
+        telemetry.log(
+            "sensor/reflectance/left",
+            self.reflectance_sensor.get_left_reflectance_value(),
+        )
+        telemetry.log(
+            "sensor/reflectance/right",
+            self.reflectance_sensor.get_right_reflectance_value(),
+        )
+        telemetry.log("sensor/gyro", self.gyro.get_angle())
+        telemetry.log("field", self.field)
 
     def none_periodic(self) -> None:
         """Called every loop while NO opmode is selected (including when the DS is disconnected)."""
         self.led.set_led(False)  # Turn off the LED when no opmode is selected
+
+    def _gyro_rotation(self) -> wpimath.Rotation2d:
+        return wpimath.Rotation2d.from_degrees(self.gyro.get_angle())
 
 
 if __name__ == "__main__":
