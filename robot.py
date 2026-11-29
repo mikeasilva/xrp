@@ -18,6 +18,7 @@ HOW OPMODES GET FOUND: classes decorated with @wpilib.teleop / @wpilib.autonomou
 
 import os
 
+import telemetry
 import wpilib
 import xrp
 
@@ -78,6 +79,22 @@ class Robot(wpilib.OpModeRobot):
 
         # Setup the servo
         self.servo = xrp.XRPServo(constants.Ids.SERVO)
+        # -----------------------------------------------------------------------------------------
+        # Mechanism2d: a drawing of the servo arm that shows up on the dashboard
+        # (Glass, Shuffleboard, Elastic, or the simulation GUI).
+        #
+        # Mechanism2d  = the canvas
+        # Root         = a fixed point on the canvas (the arm's pivot)
+        # Ligament     = a line segment attached to the root (the arm itself)
+        # -----------------------------------------------------------------------------------------
+        self.servo_mechanism = wpilib.Mechanism2d(1, 1)  # 1 x 1 canvas
+        arm_root = self.servo_mechanism.get_root("ArmPivot", 0.5, 0.5)  # pivot in the middle
+        self.arm_ligament = arm_root.append_ligament(
+            "Arm",
+            constants.ARM_LENGTH,
+            self.servo.get_angle() + constants.ARM_ANGLE_OFFSET,  # starting angle in degrees
+            6,  # line width
+        )
 
         # Setup the sensors
         self.rangefinder = xrp.XRPRangefinder()
@@ -105,6 +122,9 @@ class Robot(wpilib.OpModeRobot):
 
     def robot_periodic(self) -> None:
         """Called every loop (20 ms) regardless of enabled state or selected opmode."""
+        # Keep the drawing in sync with the servo
+        self.arm_ligament.set_angle(self.servo.get_angle() + constants.ARM_ANGLE_OFFSET)
+        telemetry.log("Servo", self.servo_mechanism)
 
     def none_periodic(self) -> None:
         """Called every loop while NO opmode is selected (including when the DS is disconnected)."""

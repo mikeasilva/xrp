@@ -19,3 +19,7 @@ class Ids:
 
 LEFT_INVERTED = False
 RIGHT_INVERTED = not LEFT_INVERTED
+
+# Servo arm visualization
+ARM_LENGTH = 0.5          # drawn length of the arm (arbitrary units; canvas is 1 x 1)
+ARM_ANGLE_OFFSET = 0.0    # degrees; adjust so the drawing matches how the arm is mounted
