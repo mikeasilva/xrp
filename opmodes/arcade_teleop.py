@@ -59,7 +59,8 @@ class ArcadeTeleop(wpilib.PeriodicOpMode):
         Use it to reset timers or accumulators. It must return quickly; ongoing work belongs
         in periodic().
         """
-        print("Arcade Drive enabled")
+        self.robot.display.add_line("Arcade Drive enabled")
+        self.robot.display.update_lines()
 
     def periodic(self) -> None:
         """Every 20 ms while ENABLED. This is the old teleopPeriodic()."""

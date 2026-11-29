@@ -56,4 +56,5 @@ class MotorTest(wpilib.PeriodicOpMode):
         If one of them commands a motor, guard it with an is-enabled check or it will fail while
         disabled. This one only prints, so no guard is needed.
         """
-        print(f"Motor Test alive, timer = {self.timer.get():.1f}")
+        self.robot.display.add_line(f"Motor Test alive, timer = {self.timer.get():.1f}")
+        self.robot.display.update_lines()

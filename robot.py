@@ -111,6 +111,8 @@ class Robot(wpilib.OpModeRobot):
         # RobotPy alpha release.
         self.controller = wpilib.Gamepad(constants.Ids.GAMEPAD)
 
+        self.display = wpilib.DriverStationDisplay
+
     # ------------------------------------------------------------------------------------------
     # Methods below run NO MATTER WHICH opmode is selected. All are optional overrides.
     # ------------------------------------------------------------------------------------------
