@@ -127,6 +127,10 @@ class Robot(wpilib.OpModeRobot):
         # Keep the drawing in sync with the servo
         self.arm_ligament.set_angle(self.servo.get_angle() + constants.ARM_ANGLE_OFFSET)
         telemetry.log("Servo", self.servo_mechanism)
+        telemetry.log("Distance Sensor", self.rangefinder.get_distance())
+        telemetry.log("Reflectance Left Sensor", self.reflectance_sensor.get_left_reflectance_value())
+        telemetry.log("Reflectance Right Sensor", self.reflectance_sensor.get_right_reflectance_value())
+        telemetry.log("Gyro", self.gyro.get_angle())
 
     def none_periodic(self) -> None:
         """Called every loop while NO opmode is selected (including when the DS is disconnected)."""
