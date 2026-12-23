@@ -16,7 +16,7 @@ components = [
     # "commands2",
     # "romi",
     # "sim",
-    # "xrp",
+    "xrp",
 ]
 
 # Other pip packages to install, such as vendor packages (each element
