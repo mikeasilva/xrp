@@ -1,5 +1,10 @@
+import os
+
 from magicbot import MagicRobot
 from wpimath import Pose2d
+
+os.environ["HALSIMXRP_HOST"] = "192.168.42.1"
+os.environ["HALSIMXRP_PORT"] = "3540"
 
 
 class MyRobot(MagicRobot):
